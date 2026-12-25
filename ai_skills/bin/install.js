@@ -20,12 +20,15 @@
  */
 
 import {
-  cpSync,
+  copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   readdirSync,
-  rmSync,
+  rmdirSync,
+  statSync,
+  unlinkSync,
   writeFileSync
 } from "node:fs";
 import { homedir } from "node:os";
@@ -573,24 +576,71 @@ function ensureDirectory(directory) {
 }
 
 /**
+ * 递归删除路径。
+ *
+ * 不使用 fs.rmSync(recursive)，避免部分 Node/Windows 环境下
+ * 非 ASCII 路径（如中文项目目录）静默删除失败。
+ *
+ * @param {string} targetPath
+ */
+function removePathSync(targetPath) {
+  const stat = lstatSync(targetPath, {
+    throwIfNoEntry: false
+  });
+
+  if (!stat) {
+    return;
+  }
+
+  if (stat.isDirectory() && !stat.isSymbolicLink()) {
+    for (const entry of readdirSync(targetPath)) {
+      removePathSync(join(targetPath, entry));
+    }
+    rmdirSync(targetPath);
+    return;
+  }
+
+  unlinkSync(targetPath);
+}
+
+/**
  * 删除指定路径。
  *
  * @param {string} targetPath
  */
 function removePath(targetPath) {
-  if (!existsSync(targetPath)) {
-    return;
-  }
-
   if (options.dryRun) {
-    logInfo(`[dry-run] 删除：${targetPath}`);
+    if (existsSync(targetPath)) {
+      logInfo(`[dry-run] 删除：${targetPath}`);
+    }
     return;
   }
 
-  rmSync(targetPath, {
-    recursive: true,
-    force: true
-  });
+  removePathSync(targetPath);
+}
+
+/**
+ * 使用基础文件 API 递归复制目录。
+ *
+ * 不使用 fs.cpSync 的无 filter C++ 快速路径，避免部分 Node/Windows 环境下
+ * 目标路径含中文等非 ASCII 字符时静默不复制。
+ *
+ * @param {string} source
+ * @param {string} target
+ */
+function copyDirectorySync(source, target) {
+  mkdirSync(target, { recursive: true });
+
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const sourcePath = join(source, entry.name);
+    const targetPath = join(target, entry.name);
+
+    if (entry.isDirectory()) {
+      copyDirectorySync(sourcePath, targetPath);
+    } else {
+      copyFileSync(sourcePath, targetPath);
+    }
+  }
 }
 
 /**
@@ -606,11 +656,67 @@ function copyDirectory(source, target) {
     return;
   }
 
-  cpSync(source, target, {
-    recursive: true,
-    force: true,
-    errorOnExist: false
-  });
+  copyDirectorySync(source, target);
+}
+
+/**
+ * 收集目录下所有文件的相对路径。
+ *
+ * @param {string} directory
+ * @param {string} baseDir
+ * @returns {string[]}
+ */
+function listRelativeFiles(directory, baseDir = directory) {
+  const files = [];
+
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      files.push(...listRelativeFiles(fullPath, baseDir));
+    } else if (entry.isFile()) {
+      files.push(fullPath.slice(baseDir.length + 1));
+    }
+  }
+
+  return files.sort();
+}
+
+/**
+ * 校验 Skill 已真实写入目标目录且与源文件一致。
+ *
+ * @param {{name: string, sourceDir: string}} skill
+ * @param {string} targetDir
+ * @returns {number} 已校验文件数
+ */
+function verifyInstalledSkill(skill, targetDir) {
+  const expectedFiles = listRelativeFiles(skill.sourceDir);
+  const targetFiles = existsSync(targetDir)
+    ? listRelativeFiles(targetDir)
+    : [];
+
+  const missing = expectedFiles.filter(
+    (relativePath) =>
+      !targetFiles.includes(relativePath) ||
+      statSync(join(targetDir, relativePath)).size !==
+        statSync(join(skill.sourceDir, relativePath)).size
+  );
+
+  if (
+    !existsSync(join(targetDir, "SKILL.md")) ||
+    missing.length > 0
+  ) {
+    throw new Error(
+      [
+        `Skill "${skill.name}" 安装后校验失败，目标目录不完整：${targetDir}`,
+        missing.length > 0
+          ? `缺失或大小不一致的文件：${missing.join("、")}`
+          : "缺少 SKILL.md"
+      ].join("\n")
+    );
+  }
+
+  return expectedFiles.length;
 }
 
 /**
@@ -745,7 +851,7 @@ ${skillSequence}
 当课程技能包升级后，可在项目根目录重新运行：
 
 \`\`\`bash
-npx ${packageName}@latest
+npx ${packageName}@latest --tool trae
 \`\`\`
 
 安装器只覆盖本技能包中同名的 Skill，不会删除用户自行创建的其他 Skills。
@@ -772,13 +878,19 @@ function installSkills(skills) {
 
     /*
      * 只删除本次要安装的同名 Skill。
-     * 不删除整个 .trae/skills。
+     * 不删除整个目标 Skills 目录。
      */
     removePath(targetDir);
     copyDirectory(skill.sourceDir, targetDir);
 
     if (!options.dryRun) {
-      logSuccess(`已安装 Skill：${skill.name}`);
+      const fileCount = verifyInstalledSkill(
+        skill,
+        targetDir
+      );
+      logSuccess(
+        `已安装 Skill：${skill.name}（已校验 ${fileCount} 个文件）`
+      );
     }
   }
 }
@@ -903,6 +1015,13 @@ function uninstall(skills) {
     }
 
     removePath(targetDir);
+
+    if (!options.dryRun && existsSync(targetDir)) {
+      throw new Error(
+        `卸载后目录仍然存在：${targetDir}`
+      );
+    }
+
     removedCount += 1;
 
     if (!options.dryRun) {

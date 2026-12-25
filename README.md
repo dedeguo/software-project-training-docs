@@ -113,13 +113,13 @@ software-project-training-docs/
 
 ## 教师提供的 AI Skills
 
-为帮助基础较弱的同学完成项目过程文档，教师将 `ai_skills/skills/` 中的 Skill 整理为可复用的技能包，并发布为 npm 包，学生可在项目目录中一键安装：
+为帮助基础较弱的同学完成项目过程文档，教师将 `ai_skills/skills/` 中的 Skill 整理为可复用的技能包，并发布为 npm 包，学生可在项目目录中一键安装（TRAE 需带 `--tool trae`）：
 
 ```bash
-npx @dedeguo/software-project-training-skills
+npx @dedeguo/software-project-training-skills --tool trae
 ```
 
-安装后，Skills 会被复制到当前项目的 `.trae/skills/`，并生成课程技能调用规则。详见 [ai_skills/README.md](ai_skills/README.md)。
+指定 `--tool trae` 后，Skills 会被复制到当前项目的 `.trae/skills/`，并生成课程技能调用规则；不指定 `--tool` 时默认安装到 `.agents/skills/`。详见 [ai_skills/README.md](ai_skills/README.md)。
 
 | Skill | 主要作用 | 适用阶段 |
 | :--- | :--- | :--- |
@@ -128,6 +128,8 @@ npx @dedeguo/software-project-training-skills
 | `requirements-review` | 审查需求文档的完整性、一致性与可测试性 | 需求评审与提交前自查 |
 | `system-design` | 完成技术选型、架构、页面、数据、接口、权限与状态设计 | 编制《系统设计说明书》 |
 | `system-design-review` | 评审设计的需求覆盖、可行性、一致性与安全风险 | 设计评审与进入开发前检查 |
+| `system-development` | 划分开发里程碑，按单个里程碑完成编码、测试与留痕 | 项目开发、阶段测试与联调 |
+| `course-report` | 根据项目成果与测试证据整理任务书和课程报告 | 项目收尾、课程报告撰写 |
 
 AI 用于辅助分析、生成初稿和检查遗漏；学生仍须基于真实调研和项目情况确认内容，对最终成果负责。
 
@@ -169,7 +171,8 @@ mkdocs build --strict
 
 ```bash
 cd /path/to/student-project
-npx @dedeguo/software-project-training-skills
+# 在 TRAE 中使用时指定 --tool trae
+npx @dedeguo/software-project-training-skills --tool trae
 ```
 
 其他命令（查看列表、模拟安装、卸载等）见 [ai_skills/README.md](ai_skills/README.md)。

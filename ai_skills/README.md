@@ -98,10 +98,13 @@ cd /path/to/student-project
 ### 2. 使用 npx 安装
 
 ```bash
-# 默认安装到当前项目的 .agents/skills/
+# 安装到 TRAE（课程在 TRAE 中使用时应指定 --tool trae）
+npx @dedeguo/software-project-training-skills --tool trae
+
+# 默认安装到当前项目的 .agents/skills/（不指定 --tool 时）
 npx @dedeguo/software-project-training-skills
 
-# 安装到指定工具的项目内目录
+# 安装到其他指定工具的项目内目录
 npx @dedeguo/software-project-training-skills --tool claude
 ```
 
@@ -120,7 +123,7 @@ npx @dedeguo/software-project-training-skills --tool claude
 
 1. 检查 npm 包中的所有 Skill。
 2. 校验每个 `SKILL.md` 的 `name` 和 `description`。
-3. 将 Skills 复制到目标工具对应的项目内目录（默认 `.agents/skills/`）。
+3. 将 Skills 复制到目标工具对应的项目内目录（默认 `.agents/skills/`），并逐个核对目标文件数量与大小，确保文件真实写入；校验失败会报错并以非零状态退出。
 4. 仅当目标工具为 TRAE 时，生成 `.trae/rules/software-project-training-skills.md`；其他工具通过 Skills 目录原生发现 Skill，不需要额外的规则文件。
 5. 保留用户已经创建的其他 Skills 和 Rules。
 
@@ -885,13 +888,13 @@ course-report
 
 ### 4. 如何恢复某个被修改的课程 Skill
 
-重新运行：
+重新运行（TRAE 项目需带 `--tool trae`，其他工具替换为对应 `--tool` 参数）：
 
 ```bash
-npx @dedeguo/software-project-training-skills@latest
+npx @dedeguo/software-project-training-skills@latest --tool trae
 ```
 
-安装器会用 npm 包中的版本覆盖同名 Skill。
+安装器会用 npm 包中的版本覆盖同名 Skill，并在安装后校验文件已完整写入。
 
 ### 5. 可以只安装一个 Skill 吗
 
@@ -947,11 +950,38 @@ npx @dedeguo/software-project-training-skills@latest
    npm view @dedeguo/software-project-training-skills versions
    ```
 
-4. 也可以直接指定 npm 官方源安装指定版本，绕过镜像：
+4. 也可以直接指定 npm 官方源安装最新版本，绕过镜像：
 
    ```bash
-   npx --registry=https://registry.npmjs.org @dedeguo/software-project-training-skills@0.2.0
+   # TRAE 项目
+   npx --registry=https://registry.npmjs.org @dedeguo/software-project-training-skills@latest --tool trae
+
+   # 默认目录（.agents/skills/）
+   npx --registry=https://registry.npmjs.org @dedeguo/software-project-training-skills@latest
    ```
+
+### 8. v0.2.0 安装提示成功，但 skills 目录为空（中文路径）
+
+旧版 `v0.2.0` 的安装器使用 `fs.cpSync` 复制目录、使用 `fs.rmSync` 删除旧目录。在部分 Windows + Node.js 24 环境下，当项目路径包含中文等非 ASCII 字符（例如 `...\A-述职\campus-library-lab`）时，这两个递归接口可能**不报错但实际不执行**，导致安装器打印“安装完成”，`.trae/skills` 下却没有技能文件。
+
+新版安装器已改为使用 `mkdirSync`/`copyFileSync`/`unlinkSync`/`rmdirSync` 逐项处理，并在每次安装后校验所有文件已写入目标目录；校验不通过会直接报错退出，不再误报成功。
+
+处理方法：
+
+1. 升级到最新版本后重新安装（TRAE 项目务必带 `--tool trae`；镜像未同步时加 `--registry=https://registry.npmjs.org`）：
+
+   ```bash
+   npx --registry=https://registry.npmjs.org @dedeguo/software-project-training-skills@latest --tool trae
+   ```
+
+2. 如果暂时无法升级 npm 包，可在课程仓库中使用修复后的本地安装器安装：
+
+   ```bash
+   cd /path/to/student-project
+   node /path/to/software-project-training-docs/ai_skills/bin/install.js --tool trae
+   ```
+
+安装完成后确认 `.trae/skills/<skill-name>/SKILL.md` 存在，并重新打开项目或新建会话。
 
 ---
 
@@ -960,11 +990,11 @@ npx @dedeguo/software-project-training-skills@latest
 教师可以要求学生在项目开始时执行：
 
 ```bash
-# 默认安装到当前项目/.agents/skills/
-npx @dedeguo/software-project-training-skills
-
-# 或指定安装工具（以 TRAE 为例）
+# TRAE 项目（安装到 .trae/skills/ 并生成规则）
 npx @dedeguo/software-project-training-skills --tool trae
+
+# 其他支持 .agents/skills/ 的工具（不指定 --tool 时的默认目录）
+npx @dedeguo/software-project-training-skills
 ```
 
 之后按照课程阶段使用对应 Skill：
