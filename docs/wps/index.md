@@ -1,97 +1,52 @@
-# 🗒️ 课堂笔记与资源
+# 课堂笔记与资源
 
-## 课堂同步资料入口，打开即看、复制即用
+课上用到的链接、软件和仓库都收在这一页。
 
-!!! quote "这一页放什么"
-    这里集中存放课程同步发布的资源入口：**WPS 云文档课堂笔记**、**大模型科普材料**和**带练项目源码仓库**。内容随课程进度持续更新，所有资料都可以直接打开和复制。
+## 课堂笔记
 
-!!! tip "推荐使用方式"
-    笔记中的代码 Demo、大模型提示词和 Postman 请求配置**均支持直接复制**：代码复制到自己的项目里运行验证，提示词复制到 Trae 等 AI 工具中结合项目上下文调整使用，接口请求照着配置或导入后即可测试。
+[软件综合项目实训课堂笔记【25 计科】](https://www.kdocs.cn/l/ccEucbAbzvMP)（金山文档）
 
-[打开课堂笔记（金山文档）](https://www.kdocs.cn/l/ccEucbAbzvMP){ .md-button .md-button--primary }
-[阅读大模型科普](http://wtbu.chende.top/project-ai/){ .md-button }
-[获取带练项目源码](https://gitee.com/javaweb-dev-tech/lab2_2){ .md-button }
+按上课日期记录，每次课后更新。课上演示的命令、提示词、代码和 Postman 请求都在里面，可以直接复制。插件安装和 Hook 配置的截图也在这份笔记里。
 
----
+答辩时间看[实训答辩安排](https://www.kdocs.cn/l/claQwalo1WaE)。
 
-## 📄 课堂笔记：软件综合项目实训【25 计科】
+## 代码仓库
 
-金山文档（WPS 云文档）在线地址：
+| 仓库 | 用途 |
+| --- | --- |
+| [lab2_2](https://gitee.com/javaweb-dev-tech/lab2_2) | 图书管理系统带练。`book_template` 是模板工程，`vibe_learning` 用来练 JDBC |
+| [lab2_2 的标签](https://gitee.com/javaweb-dev-tech/lab2_2/tags) | 图书管理系统各里程碑做完的版本，M1 到 M8 |
+| [scaffold-springboot](https://gitee.com/javaweb-dev-tech/scaffold-springboot) | 自选项目脚手架，Spring Boot 3 + Vue 3 |
+| [scaffold-servlet](https://gitee.com/javaweb-dev-tech/scaffold-servlet) | 自选项目脚手架，Servlet + 原生 HTML/CSS/JS |
+| [CodingAgent](https://gitee.com/javaweb-dev-tech/CodingAgent) | 迷你编程智能体的参考实现 |
 
-> **【金山文档 | WPS云文档】软件综合项目实训课堂笔记【25计科】**
-> <https://www.kdocs.cn/l/ccEucbAbzvMP>
+## 工具
 
-[打开课堂笔记](https://www.kdocs.cn/l/ccEucbAbzvMP){ .md-button .md-button--primary }
+| 工具 | 说明 |
+| --- | --- |
+| 课程技能包 | 在项目根目录执行 `npx @dedeguo/software-project-training-skills --tool trae` |
+| [superpowers-zh](https://github.com/jnMetaCode/superpowers-zh) | 通用编程技能，执行 `npx superpowers-zh --tool trae` |
+| CourseMind 插件 | 统计 AI 使用情况，计入成绩，安装包在课程软件包里 |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) | 让 AI 操作浏览器做测试 |
+| [浏览器离线包](https://pan.baidu.com/s/1S5X-xGLSDRDpkQSNwBmZOw?pwd=xw8a) | `agent-browser` 下载不了 Chrome 时用，提取码 xw8a |
+| [ccSwitch](https://github.com/farion1231/cc-switch/releases) | 给 Claude Code 切换模型供应商，下载时注意选自己电脑的架构 |
 
-笔记随课堂进度更新，包含以下可直接复制的内容：
+前四个的安装方法见 [1.2 准备环境和工具](../chapter01/02-ai-tools.md)和 [1.5 测试和部署](../chapter01/05-deployment.md)。
 
-| 内容 | 说明 | 建议用法 |
-| :--- | :--- | :--- |
-| 上课笔记 | 每次课的关键知识点、操作步骤与常见问题 | 课后对照复盘，补齐课堂上没跟上的部分 |
-| 代码 Demo | 课堂演示的代码片段和示例 | 复制到自己的项目中运行，再做修改和验证 |
-| 大模型提示词案例 | 课堂演示的 AI 提示词写法 | 复制到 Trae 等 AI 工具中，替换为自己的项目上下文 |
-| Postman API 调用 | 接口的请求方法、地址、参数与响应示例 | 照着配置或导入 Postman，直接测试自己项目的接口 |
+## 大模型平台
 
-!!! info "每次课后记得回看"
-    课堂笔记会在每次课后更新。把课堂演示的代码和提示词亲手复制、运行、修改一遍，比只看一遍笔记有效得多。
+| 平台 | 说明 |
+| --- | --- |
+| [校内共享平台](http://10.50.79.225:7864/) | 校园网内可用，Trae 积分不够或项目要调用模型时使用 |
+| [DeepSeek](https://platform.deepseek.com/) | 官方平台，[接口文档](https://api-docs.deepseek.com/zh-cn/) |
+| [硅基流动](https://www.siliconflow.cn/) | 多种开源模型 |
+| [魔搭 ModelScope](https://www.modelscope.cn/models) | 多种开源模型 |
 
----
+怎么申请 Key、怎么在代码里调用，见[接入大模型 API](../extension-ai/01-llm-api.md)。
 
-## 🤖 大模型科普
+## 延伸阅读
 
-想了解大模型的基本原理、能力边界和典型应用，可以阅读配套的科普材料：
-
-> **大模型科普**
-> <http://wtbu.chende.top/project-ai/>
-
-[打开大模型科普](http://wtbu.chende.top/project-ai/){ .md-button .md-button--primary }
-
-!!! info "何时阅读"
-    在课程进入大模型 API 调用和 AI 特色功能开发之前，建议先通读一遍，建立对大模型能力与局限的基本认识，避免“AI 什么都能做”的误解。
-
----
-
-## 🧱 第二阶段带练项目：图书管理系统
-
-第二阶段带练项目（图书管理系统）的源码、文档、原型和测试集合托管在 Gitee 仓库：
-
-> **Gitee 仓库**
-> <https://gitee.com/javaweb-dev-tech/lab2_2>
-
-[打开仓库主页](https://gitee.com/javaweb-dev-tech/lab2_2){ .md-button .md-button--primary }
-[查看需求与设计文档](https://gitee.com/javaweb-dev-tech/lab2_2/tree/master/book_template/doc){ .md-button }
-
-克隆到本地：
-
-```bash
-git clone https://gitee.com/javaweb-dev-tech/lab2_2.git
-```
-
-仓库中提供的主要材料：
-
-| 材料 | 位置 | 用途 |
-| :--- | :--- | :--- |
-| 项目模板 | `book_template/` | 带练项目骨架，在其基础上完成开发 |
-| 需求分析说明书 | `book_template/doc/` | 明确功能、业务规则和验收标准 |
-| 系统设计说明书 | `book_template/doc/` | 确认接口、权限、数据库与部署设计 |
-| UI 原型 | `book_template/doc/UI/` | 页面结构与流程参考 |
-| Postman 测试集合 | `book_template/doc/` | 导入后可直接测试接口 |
-| 测试报告模板 | `book_template/doc/` | 记录测试过程与结果 |
-
----
-
-## 🔗 相关教程
-
-- [第一篇：校园图书管理系统带练](../chapter01/index.md)——按小节完成整个带练项目；
-- [AI 工具准备](../chapter01/02-ai-tools.md)——配置 Trae 与 AI 协作环境；
-- [扩展篇：接入大模型 API](../extension-ai/01-llm-api.md)——把大模型能力接入自己的项目。
-
----
-
-## 📝 总结
-
-* **课堂笔记（金山文档）**：上课笔记、代码 Demo、提示词案例和 Postman 调用示例，全部可直接复制；
-* **大模型科普**：理解大模型原理、能力与边界的基础材料；
-* **带练项目仓库（Gitee）**：图书管理系统模板、文档、原型与测试集合。
-
-[进入第一篇带练](../chapter01/index.md){ .md-button .md-button--primary }
+- [大模型科普](http://wtbu.chende.top/project-ai/)：大模型的基本原理和能力范围，做 AI 功能之前先看一遍。
+- [用 AI + Skill 学习编程：Vibe Learning 入门](http://wtbu.chende.top/project-ai/AI%E8%BE%85%E5%8A%A9%E5%AD%A6%E4%B9%A0%E7%BC%96%E7%A8%8B-Vibe-Learning%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97.html)
+- [AI Agent 教程](https://www.runoob.com/ai-agent/ai-agent-tutorial.html)（菜鸟教程）
+- [《Java Web 开发技术》电子教材](https://javaweb.chende.top/)
